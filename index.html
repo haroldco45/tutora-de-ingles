@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi tutora de inglés</title>
+<meta name="claude:search" content="Tutora de inglés con inteligencia artificial para practicar conversando. La persona elige una situación, responde por texto o voz, recibe correcciones explicadas en español, repasa sus errores y palabras, y ve su racha y sus informes. Diseño rojo y blanco con ondas de voz. AI English tutor, speaking practice, language learning app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a0d);--ink:light-dark(#26080c,#fdeced);--soft:light-dark(#fde6e7,#35141a);--mute:light-dark(#73474c,#d3a5aa);--red:#c8142b;--act:light-dark(#c8142b,#ff8a94);--sky:#a5e3f5;--skyink:#06303d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Hammersmith One','Gill Sans',sans-serif;font-weight:400;line-height:1.08;margin:0}
+h2{font-size:28px}h3{font-size:20px}p{margin:0;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:9px 16px;background:var(--soft);font-weight:600;cursor:pointer}
+button.go{background:var(--red);color:#fff}button.sky{background:var(--sky);color:var(--skyink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--mute);border-radius:10px;background:var(--bg);padding:10px 12px}
+label{display:grid;gap:5px;font-weight:600}
+.w{max-width:900px;margin:auto;padding-inline:18px}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.stackd{display:grid;gap:18px;padding-block:28px 60px}.mute{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff}
+header .w{padding-block:12px 0}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font:400 20px 'Hammersmith One',sans-serif}
+header button{background:#fff2;color:#fff}
+#hero{padding-block:26px 30px}#hero h1{font-size:clamp(36px,8vw,52px);max-width:12em}#hero p{margin-top:12px;max-width:34em;font-size:17px}
+#wave{display:flex;align-items:center;gap:5px;height:104px;margin-top:20px}
+#wave i{flex:1;border-radius:9px;background:#fff;height:calc(var(--h)*1%);animation:w 1.9s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-.17s)}
+#wave i:nth-child(5n){background:var(--sky)}
+@keyframes w{to{transform:scaleY(.35)}}
+nav{display:flex;gap:4px;padding-top:10px}nav button{flex:1;border-radius:10px 10px 0 0;padding-inline:6px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+#note{background:var(--sky);color:var(--skyink);padding:10px 0}
+</style>
+<header><div class="w"><div class="top"><b>Mi tutora de inglés</b><button id="lang">English</button></div>
+<div id="hero"><h1 id="ht">Habla inglés desde hoy</h1><p id="hp">Clara, tu tutora con IA, conversa contigo, te corrige y te explica en español.</p><div id="wave" aria-hidden="true"></div></div>
+<nav id="nav"></nav></div></header>
+<div id="note" role="status" hidden><p class="w"></p></div>
+<style>
+#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+#scenes button{text-align:left;padding:16px;display:grid;gap:4px;font-weight:400;align-content:start}
+#scenes strong{font:400 19px/1.15 'Hammersmith One',sans-serif}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+#log{display:grid;gap:16px}
+.t{max-width:92%;background:var(--soft);border-radius:4px 18px 18px;padding:14px 16px;display:grid;gap:10px;justify-self:start}
+.t .en{font-size:19px;line-height:1.4}
+.u{max-width:88%;justify-self:end;background:var(--red);color:#fff;border-radius:18px 4px 18px 18px;padding:12px 16px}
+.fix{background:var(--sky);color:var(--skyink);border-radius:14px;padding:13px 16px;display:grid;gap:4px}
+.fix del{opacity:.75}.fix strong{font-size:18px}
+.t button{background:var(--bg);padding-inline:12px;font-size:15px}
+#box{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#msg{resize:none;height:76px}
+.card{background:var(--soft);border-radius:16px;padding:18px;display:grid;gap:12px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--soft)}
+.big{font:400 46px/1 'Hammersmith One',sans-serif;color:var(--act)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#days{display:flex;align-items:end;gap:5px;height:150px}#days div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;text-align:center;font-size:13px}
+#days i{background:var(--red);border-radius:5px 5px 0 0;min-height:3px}
+.bar{height:12px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+</style>
+<main class="w" id="main"></main>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let lang='es';try{lang=localStorage.lang||'es'}catch{}
+const t=(es,en)=>lang==='en'?en:es;
+const SC=[
+['meet','Presentarme','Introduce myself','Conoces a alguien en un evento','You meet someone at an event','You are a friendly stranger at a business event. Learn who the student is and what they do.'],
+['sell','Vender en una feria','Sell at a trade fair','Un comprador extranjero llega a tu stand','A foreign buyer visits your stand','You are a foreign wholesale buyer visiting the student\'s stand. Ask about products, sizes, delivery.'],
+['nego','Negociar un pedido','Negotiate an order','Plazos, cantidades y descuentos','Terms, quantities and discounts','You are a buyer negotiating quantity, discount and payment terms.'],
+['phone','Llamada de trabajo','Work phone call','Agendar y resolver un problema','Schedule and solve a problem','You are a client calling about a late delivery and wanting a meeting.'],
+['app','Mostrar una app','Demo an app','Explícale tu app a un cliente','Explain your app to a client','You are a small business owner curious about an app the student built.'],
+['air','En el aeropuerto','At the airport','Registro, equipaje y abordaje','Check-in, bags and boarding','You are an airline check-in agent.'],
+['food','En el restaurante','At the restaurant','Pedir, preguntar y pagar','Order, ask and pay','You are a waiter in a casual restaurant.'],
+['small','Charla del día','Daily small talk','Familia, planes y fin de semana','Family, plans and weekends','You are a warm friend making small talk about the day, family and plans.']];
+let docs={},pend={},col=null,sample=null,tts=null,dic=null,ready=false,view='home',cur=null,busy=false,sug=false,listening=false,rev=null,revShown=false,revOk=null,draft='',auto=false,ctl=null;
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const all=k=>Object.entries(docs).filter(([,d])=>d.kind===k).map(([id,d])=>({id,...d}));
+const st=()=>docs.settings||{kind:'settings',level:'auto',found:'',about:'Me llamo Harold. Soy gerente comercial de una distribuidora mayorista en Colombia y también creo aplicaciones.'};
+let chain=Promise.resolve();
+function put(id,d){docs[id]=d;if(!col)return;pend[id]=(pend[id]||0)+1;const copy=JSON.parse(JSON.stringify(d));
+ chain=chain.then(()=>col.doc(id).set(copy)).catch(()=>note(t('No pude guardar el último cambio. Revisa tu conexión.','I could not save the last change. Check your connection.'))).then(()=>{pend[id]--})}
+function del(id){delete docs[id];if(col){pend[id]=(pend[id]||0)+1;chain=chain.then(()=>col.doc(id).delete()).catch(()=>{}).then(()=>{pend[id]--})}}
+function note(m){$('note').hidden=!m;$('note').firstChild.textContent=m||''}
+const id=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const due=()=>[...all('err'),...all('word')].filter(x=>(x.due||'')<=today());
+
+function chrome(){document.documentElement.lang=lang;$('lang').textContent=lang==='en'?'Español':'English';
+ $('ht').textContent=t('Habla inglés desde hoy','Speak English from today');
+ $('hp').textContent=t('Clara, tu tutora con IA, conversa contigo, te corrige y te explica en español.','Clara, your AI tutor, talks with you, corrects you and explains in Spanish.');
+ $('hero').hidden=view!=='home';const n=due().length;
+ $('nav').innerHTML=[['home',t('Conversar','Talk')],['review',t('Repasar','Review')+(n?` (${n})`:'')],['prog',t('Progreso','Progress')]].map(([v,l])=>`<button data-a="go" data-v="${v}" aria-current="${v===view||(v==='home'&&view==='chat')}">${l}</button>`).join('')}
+function render(){chrome();$('main').innerHTML=({home,chat,review,prog})[view]();if(view==='chat')end()}
+const end=()=>requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight));
+
+function home(){const s=st(),open=all('session').filter(x=>!x.report&&x.msgs.length>1).sort((a,b)=>b.at-a.at)[0];
+ return `<div class="stackd">${open?`<div class="card"><h3>${t('Conversación pendiente','Unfinished conversation')}: ${E(open.title)}</h3><div class="row"><button class="go" data-a="resume" data-id="${E(open.id)}">${t('Continuar','Continue')}</button></div></div>`:''}
+ <h2>${t('Elige una situación','Choose a situation')}</h2><div id="scenes">${SC.map(c=>`<button data-a="start" data-v="${c[0]}" ${ready?'':'disabled'}><strong>${t(c[1],c[2])}</strong><span>${t(c[3],c[4])}</span></button>`).join('')}</div>
+ <form id="own" class="card"><label for="topic">${t('O inventa tu propio tema','Or make up your own topic')}<input id="topic" maxlength="200" placeholder="${t('Ej.: comprar repuestos en Miami','E.g. buying spare parts in Miami')}"></label><div><button class="go" ${ready?'':'disabled'}>${t('Empezar','Start')}</button></div></form>
+ <h2>${t('Tu perfil','Your profile')}</h2><div class="set"><label for="level">${t('Nivel','Level')}<select id="level">${[['auto',t('Automático','Automatic')+(s.found?` (${s.found})`:'')],['A1',t('A1, empiezo de cero','A1, starting out')],['A2',t('A2, básico','A2, basic')],['B1',t('B1, intermedio','B1, intermediate')],['B2',t('B2, avanzado','B2, upper')]].map(([v,l])=>`<option value="${v}" ${s.level===v?'selected':''}>${E(l)}</option>`).join('')}</select></label>
+ <label for="about">${t('Quién eres (Clara lo usa para personalizar)','Who you are (Clara uses it to personalise)')}<textarea id="about" rows="4" maxlength="500">${E(s.about)}</textarea></label></div></div>`}
+
+function fixHtml(c){return c&&c.better?`<div class="fix"><p><del>${E(c.original)}</del></p><strong lang="en">${E(c.better)}</strong><p>${E(c.why)}</p>${c.native?`<p>${t('Más natural','More natural')}: <b lang="en">${E(c.native)}</b></p>`:''}</div>`:''}
+function msgHtml(m,i){if(m.r==='u')return `<p class="u">${E(m.x)}</p>`;
+ return `${i?(m.c&&m.c.better?fixHtml(m.c):`<p class="mute">${t('Bien dicho, sin errores importantes.','Well said, no important mistakes.')}</p>`):''}<div class="t"><p class="en" lang="en">${E(m.x)}</p>${m.show?`<p class="mute">${E(m.es)}</p>`:''}<div class="row">${canSpeak()?`<button data-a="say" data-i="${i}">${t('Escuchar','Listen')}</button><button data-a="slow" data-i="${i}">${t('Más lento','Slower')}</button>`:''}<button data-a="tr" data-i="${i}">${m.show?t('Ocultar traducción','Hide translation'):t('Traducir','Translate')}</button></div></div>`}
+function logHtml(){return cur.msgs.map(msgHtml).join('')+(busy?`<p class="mute" role="status">${t('Clara está pensando…','Clara is thinking…')}</p>`:'')}
+function chat(){const l=cur.msgs.at(-1),n=cur.msgs.filter(m=>m.r==='u').length;
+ return `<div class="stackd" style="padding-bottom:8px"><div class="row" style="justify-content:space-between"><h2>${E(cur.title)}</h2><button data-a="report" ${busy||n<2?'disabled':''}>${t('Terminar y ver informe','Finish and see report')}</button></div><div id="log">${logHtml()}</div>
+ ${sug&&l?.s?.length?`<div class="row">${l.s.map((x,i)=>`<button data-a="use" data-i="${i}" lang="en">${E(x)}</button>`).join('')}</div>`:''}</div>
+ <form id="box"><textarea id="msg" aria-label="${t('Tu respuesta','Your answer')}" placeholder="${t('Responde en inglés; puedes mezclar español','Answer in English; mixing in Spanish is fine')}">${E(draft)}</textarea>
+ <div class="row">${dic?`<button type="button" class="sky" data-a="mic">${listening?t('Detener','Stop'):t('Hablar','Speak')}</button>`:''}<button type="button" data-a="help">${t('Ayuda','Help')}</button>${canSpeak()?`<button type="button" data-a="auto" aria-pressed="${auto}">${t('Voz automática','Auto voice')}: ${auto?t('sí','on'):'no'}</button>`:''}<button class="go" style="margin-left:auto" ${busy?'disabled':''}>${t('Enviar','Send')}</button></div>${dic?'':`<p class="mute" style="font-size:14px">${t('Para hablar, toca el micrófono de tu teclado y ponlo en inglés.','To speak, tap your keyboard microphone and set it to English.')}</p>`}</form>`}
+function keep(){if($('msg'))draft=$('msg').value}
+
+const canSpeak=()=>!!tts||'speechSynthesis'in window;
+async function say(x,rate=1){if(tts){try{await tts.speak(x.slice(0,2000),{rate,language:'en'})}catch(e){if(e?.code==='not_granted'){tts=null;keep();render()}else if(e?.code==='rate_limited')note(t('La voz necesita una pausa. Intenta en un momento.','The voice needs a break. Try again shortly.'))}return}
+ if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)}}
+function hush(){try{tts?.stop()}catch{}try{window.speechSynthesis?.cancel()}catch{}}
+
+function brief(){const s=st(),lv=s.level==='auto'?(s.found||'unknown: start at A1-A2 and adapt'):s.level;
+ return `You are Clara, a warm, patient AI English tutor for a Spanish-speaking Colombian adult. Hold a spoken-style role-play conversation in English.
+Student: ${s.about}
+Level (CEFR): ${lv}. Scene: ${cur.role}
+Rules: stay in the scene. Reply in 1-3 short sentences suited to the level and always end with ONE question. Answer what the student said. If they mix Spanish, understand it and teach the English. Correct only the single most useful mistake in their LAST message; ignore punctuation, capitals and speech-to-text slips. If it was correct, correction is null; never invent errors and never give empty praise. If the student's own facts seem unclear, ask.
+Output ONLY one JSON object, no markdown:
+{"reply":"English","reply_es":"Spanish translation","correction":null or {"original":"their words","better":"corrected full sentence","why":"short reason in simple Spanish","native":"a more natural way, or empty"},"words":[{"en":"useful word or phrase from your reply","es":"meaning"}] (0-2),"suggestions":["three short possible student answers in English"],"level":"A1|A2|B1|B2 estimate of the student"}`}
+const parse=x=>{const a=x.indexOf('{'),b=x.lastIndexOf('}');return JSON.parse(x.slice(a,b+1))};
+function err(e){const c=e?.code;note(c==='rate_limited'?t('Llegaste al límite por ahora. Espera un poco y sigue.','You hit the limit for now. Wait a bit and continue.'):c==='not_granted'?t('Clara necesita tu permiso para usar Claude. Vuelve a intentarlo y acéptalo.','Clara needs your permission to use Claude. Try again and accept it.'):t('Clara no pudo responder. Intenta otra vez.','Clara could not answer. Try again.'))}
+async function turn(text){if(busy)return;if(!sample)return note(t('La conversación con IA no está disponible aquí. Abre la app con tu sesión de Claude.','AI conversation is not available here. Open the app signed in to Claude.'));
+ const c=cur;busy=true;sug=false;note('');if(text)c.msgs.push({r:'u',x:text});draft='';render();
+ try{let i=Math.max(0,c.msgs.length-25);if(c.msgs[i]?.r==='u')i++;
+  const h=[{role:'user',content:brief()+'\n\nBegin the scene now.'},...c.msgs.slice(i).map(m=>m.r==='u'?{role:'user',content:m.x}:{role:'assistant',content:JSON.stringify({reply:m.x,reply_es:m.es,correction:m.c||null,words:[],suggestions:m.s||[],level:m.l||'A1'})})];
+  const out=await sample(h,{cache:false,modelTier:'default'});const j=parse(out.text);if(!j.reply)throw 0;
+  const m={r:'t',x:String(j.reply),es:String(j.reply_es||''),c:text&&j.correction?.better?{original:String(j.correction.original||text),better:String(j.correction.better),why:String(j.correction.why||''),native:String(j.correction.native||'')}:null,s:(Array.isArray(j.suggestions)?j.suggestions:[]).slice(0,3).map(String),l:/^[ABC][12]$/.test(j.level)?j.level:''};
+  c.msgs.push(m);
+  if(text){const d='d-'+today();put(d,{kind:'day',date:today(),n:(docs[d]?.n||0)+1});
+   if(m.c)put(id('e'),{kind:'err',front:m.c.original,back:m.c.better,why:m.c.why,box:0,due:today(),at:Date.now()});
+   if(m.l&&c.msgs.length>=6&&st().found!==m.l)put('settings',{...st(),found:m.l})}
+  const have=new Set(all('word').map(w=>w.back.toLowerCase()));
+  for(const w of (Array.isArray(j.words)?j.words:[]).slice(0,2))if(w?.en&&w.es&&!have.has(String(w.en).toLowerCase()))put(id('w'),{kind:'word',front:String(w.es),back:String(w.en),box:0,due:today(),at:Date.now()});
+  save(c);if(auto&&view==='chat'&&cur===c)say(m.x)
+ }catch(e){if(text){c.msgs.pop();draft=text}err(e)}
+ busy=false;if(view==='chat'){if(!text||draft!==text)keepDraft();render()}else chrome()}
+function keepDraft(){const v=$('msg')?.value;if(v)draft=v}
+function save(c){put(c.id,{kind:'session',title:c.title,role:c.role,at:c.at,msgs:c.msgs.map(({show,...m})=>m),...(c.report?{report:c.report}:{})})}
+function begin(title,role){hush();cur={id:id('s'),title,role,at:Date.now(),msgs:[]};draft='';view='chat';turn('')}
+async function report(){if(busy||!sample)return;const c=cur;hush();keep();busy=true;render();
+ try{const o=await sample(`Evaluate this Spanish-speaking student's English from the written transcript only (pronunciation cannot be judged). Be honest and specific, not flattering. Write texts in simple Spanish. Output ONLY JSON {"grammar":0-100,"vocabulary":0-100,"communication":0-100,"summary":"2 sentences","good":"one concrete strength with example","next":["two or three concrete things to practise"]}\n\n`+c.msgs.map(m=>(m.r==='u'?'Student: ':'Tutor: ')+m.x).join('\n').slice(-14000),{cache:false,modelTier:'default'});
+  const j=parse(o.text),n=v=>Math.max(0,Math.min(100,Math.round(+v)||0));
+  c.report={g:n(j.grammar),v:n(j.vocabulary),c:n(j.communication),summary:String(j.summary||''),good:String(j.good||''),next:(Array.isArray(j.next)?j.next:[]).map(String).slice(0,3)};save(c);busy=false;view='prog';render();scrollTo(0,0)
+ }catch(e){busy=false;err(e);if(view==='chat')render()}}
+
+function review(){const q=due();if(!rev||!docs[rev]||(!q.some(x=>x.id===rev)&&!revShown)){rev=q[0]?.id;revShown=false;revOk=null}
+ const x=rev&&docs[rev],list=[...all('err'),...all('word')].sort((a,b)=>b.at-a.at);
+ return `<div class="stackd"><h2>${t('Repaso de hoy','Today\'s review')}</h2>${x?`<div class="card"><p>${x.kind==='err'?t('Corrige esta frase que dijiste:','Correct this sentence you said:'):t('¿Cómo se dice en inglés?','How do you say it in English?')}</p><h3>${E(x.front)}</h3>
+ ${revShown?`<div class="fix"><strong lang="en">${E(x.back)}</strong>${x.why?`<p>${E(x.why)}</p>`:''}<p>${revOk?t('Coincide exactamente.','Exact match.'):t('Compara con tu respuesta: ','Compare with your answer: ')+E(revOk===false?draft:'')}</p></div><div class="row"><button class="go" data-a="mark" data-v="1">${t('La supe','I knew it')}</button><button data-a="mark" data-v="0">${t('Repetir mañana','Repeat tomorrow')}</button>${canSpeak()?`<button data-a="sayrev">${t('Escuchar','Listen')}</button>`:''}</div>`
+ :`<form id="ans" class="stackd" style="padding:0;gap:10px"><input id="ansi" aria-label="${t('Tu respuesta','Your answer')}" autocomplete="off" placeholder="${t('Escríbelo en inglés','Write it in English')}"><div><button class="go">${t('Comprobar','Check')}</button></div></form>`}</div>`
+ :`<div class="card"><h3>${list.length?t('Estás al día','You are up to date'):t('Aún no hay nada para repasar','Nothing to review yet')}</h3><p>${list.length?t('Vuelve mañana o conversa para sumar palabras nuevas.','Come back tomorrow or talk to add new words.'):t('Cuando converses con Clara, tus errores y palabras nuevas llegarán aquí solos.','When you talk with Clara, your mistakes and new words will land here.')}</p><div><button class="go" data-a="go" data-v="home">${t('Conversar','Talk')}</button></div></div>`}
+ ${list.length?`<h2>${t('Todo lo que has guardado','Everything saved')}</h2><div>${list.slice(0,100).map(i=>`<div class="item"><p><b lang="en">${E(i.back)}</b><br><span class="mute">${E(i.front)}</span></p><button data-a="del" data-id="${E(i.id)}">${t('Quitar','Remove')}</button></div>`).join('')}</div>`:''}</div>`}
+
+function prog(){const D=Object.fromEntries(all('day').map(d=>[d.date,d.n])),back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+ let k=0,i=D[today()]?0:1;while(D[today(back(i))]){k++;i++}
+ const days=Array.from({length:14},(_,i)=>back(13-i)),mx=Math.max(1,...days.map(d=>D[today(d)]||0)),reps=all('session').filter(s=>s.report).sort((a,b)=>b.at-a.at);
+ return `<div class="stackd"><h2>${t('Tu progreso','Your progress')}</h2><div class="kpi">${[[k,t('días de racha','day streak')],[Object.values(D).reduce((a,b)=>a+b,0),t('respuestas dadas','answers given')],[[...all('err'),...all('word')].filter(x=>x.box>=3).length,t('frases dominadas','phrases mastered')]].map(([n,l])=>`<div><div class="big">${n}</div><p>${l}</p></div>`).join('')}</div>
+ <h3>${t('Respuestas por día, últimas dos semanas','Answers per day, last two weeks')}</h3><div id="days">${days.map(d=>{const n=D[today(d)]||0;return `<div>${n||''}<i style="height:${n/mx*75}%"></i>${d.getDate()}</div>`}).join('')}</div>
+ <h2>${t('Informes','Reports')}</h2><p class="mute">${t('Puntajes estimados por la IA a partir del texto. No miden pronunciación.','Scores estimated by AI from the text. They do not measure pronunciation.')}</p>
+ ${reps.length?reps.slice(0,20).map(s=>`<article class="card"><h3>${E(s.title)}</h3><p class="mute">${new Date(s.at).toLocaleDateString(lang==='en'?'en-US':'es-CO',{day:'numeric',month:'long'})}</p>${[[t('Gramática','Grammar'),s.report.g],[t('Vocabulario','Vocabulary'),s.report.v],[t('Comunicación','Communication'),s.report.c]].map(([l,n])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><b>${+n}</b></div><div class="bar"><i style="width:${+n}%"></i></div></div>`).join('')}<p>${E(s.report.summary)}</p><p><b>${t('Lo que hiciste bien','What you did well')}:</b> ${E(s.report.good)}</p><p><b>${t('Practica','Practise')}:</b> ${s.report.next.map(E).join('; ')}</p></article>`).join(''):`<p>${t('Termina una conversación para recibir tu primer informe.','Finish a conversation to get your first report.')}</p>`}</div>`}
+
+const A={
+ go(b){keep();if(listening)dic?.stop();hush();view=b.dataset.v;if(view!=='chat')draft='';rev=null;render();scrollTo(0,0)},
+ start(b){if(busy)return;const c=SC.find(x=>x[0]===b.dataset.v);begin(t(c[1],c[2]),c[5])},
+ resume(b){if(busy)return;const s=docs[b.dataset.id];cur={id:b.dataset.id,...JSON.parse(JSON.stringify(s))};view='chat';render()},
+ say(b){say(cur.msgs[b.dataset.i].x)},slow(b){say(cur.msgs[b.dataset.i].x,.75)},
+ tr(b){const m=cur.msgs[b.dataset.i];m.show=!m.show;$('log').innerHTML=logHtml()},
+ help(){keep();sug=!sug;render()},use(b){draft=cur.msgs.at(-1).s[b.dataset.i];sug=false;render();$('msg').focus()},
+ auto(){keep();auto=!auto;if(!auto)hush();try{localStorage.auto=auto?1:''}catch{}render()},
+ mic(){if(listening){dic.stop();return}hush();dic.start().catch(e=>{listening=false;if(e?.code==='not_granted'){dic=null;keep();render()}note(t('No pude abrir el micrófono. Puedes escribir o usar el micrófono del teclado.','I could not open the microphone. You can type or use the keyboard microphone.'))})},
+ report,sayrev(){say(docs[rev].back)},
+ mark(b){const x=docs[rev],box=b.dataset.v==='1'?Math.min(5,(x.box||0)+1):0,d=new Date();d.setDate(d.getDate()+[1,2,4,8,16,30][box]);put(rev,{...x,box,due:today(d)});rev=null;revShown=false;draft='';render()},
+ del(b){del(b.dataset.id);render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b)});
+$('lang').onclick=()=>{keep();lang=lang==='en'?'es':'en';try{localStorage.lang=lang}catch{}render()};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+ if(f==='own'){const v=$('topic').value.trim();if(v&&!busy)begin(v,'Role-play this topic chosen by the student: '+v)}
+ if(f==='box'){const v=$('msg').value.trim();if(v&&!busy){if(listening)dic?.stop();if(!cur.msgs.length)turn('');else turn(v)}}
+ if(f==='ans'){draft=$('ansi').value;const z=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();revOk=z(draft)===z(docs[rev].back);revShown=true;render()}});
+document.addEventListener('change',e=>{if(!ready)return;if(e.target.id==='level')put('settings',{...st(),level:e.target.value});if(e.target.id==='about')put('settings',{...st(),about:e.target.value.trim()})});
+document.addEventListener('keydown',e=>{if(e.target.id==='msg'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('box').requestSubmit()}});
+
+$('wave').innerHTML=Array.from({length:34},(_,i)=>`<i style="--h:${Math.round(22+70*Math.abs(Math.sin(i*.55)*Math.cos(i*.19)))};--d:${i*7%13}"></i>`).join('');
+try{auto=!!localStorage.auto}catch{}
+function boot(d){if(d?.view){view=d.view==='chat'&&!d.cur?'home':d.view;cur=d.cur||null;draft=d.draft||''}render();
+ const calm=()=>{if(document.activeElement?.matches?.('input,textarea,select')&&$('main').contains(document.activeElement)){if(view==='chat'){keep();const p=$('msg').selectionStart;render();$('msg').focus();$('msg').setSelectionRange(p,p)}else chrome()}else{keep();render()}};
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('sample').then(s=>{sample=s;if(!s)note(t('La conversación con IA no está disponible en esta vista.','AI conversation is not available in this view.'))});
+ use('tts').then(x=>{tts=x;if(x&&view==='chat')calm()});
+ use('dictation').then(x=>{dic=x;if(!x)return;x.onFinal(({text})=>{const m=$('msg');if(m){m.value=(m.value.trim()+' '+text.trim()).trim();draft=m.value}});x.onState(({state})=>{listening=state==='listening';const b=document.querySelector('[data-a=mic]');if(b)b.textContent=listening?t('Detener','Stop'):t('Hablar','Speak')});if(view==='chat')calm()});
+ const open=()=>{if(!ready){ready=true;document.querySelectorAll('#scenes button,#own button').forEach(b=>b.disabled=false)}};
+ const timer=setTimeout(()=>{if(!ready){open();note(t('No pude cargar tu progreso. Puedes practicar, pero esto no se guardará.','I could not load your progress. You can practise, but it will not be saved.'))}},10000);
+ (async()=>{const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;const c=db.collection('data/users/'+uid);
+  c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(timer);const first=!col;const n={};s.docs.forEach(d=>{if(!pend[d.id])n[d.id]=d.data()});for(const k in docs)if(pend[k]||(first&&!n[k]))n[k]=docs[k];docs=n;col=c;if(first)note('');open();if(view==='chat')chrome();else if(!(view==='review'&&revShown))calm()},()=>{})})().catch(()=>{});
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{keep();return{view,cur,draft}});
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
