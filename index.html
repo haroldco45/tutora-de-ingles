@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mi tutora de inglés</title>
+<title>Mi tutora de inglés: habla con Clara desde hoy</title>
+<meta name="description" content="Practica inglés conversando con Clara. Elige una situación, responde por texto o voz y recibe la corrección explicada en español.">
+<meta name="theme-color" content="#c8142b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:site_name" content="Vibras Positivas HM"><meta property="og:type" content="website"><meta property="og:url" content="https://tutora-de-ingles.netlify.app/"><meta property="og:title" content="“I'm constipated” no es “estoy resfriado”"><meta property="og:description" content="Practica inglés con Clara: te corrige y te explica en español."><meta property="og:image" content="https://tutora-de-ingles.netlify.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Tutora de inglés con inteligencia artificial para practicar conversando. La persona elige una situación, responde por texto o voz, recibe correcciones explicadas en español, repasa sus errores y palabras, y ve su racha y sus informes. Diseño rojo y blanco con ondas de voz. AI English tutor, speaking practice, language learning app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -40,7 +42,7 @@ nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 #note{background:var(--sky);color:var(--skyink);padding:10px 0}
 </style>
 <header><div class="w"><div class="top"><b>Mi tutora de inglés</b><button id="lang">English</button></div>
-<div id="hero"><h1 id="ht">Habla inglés desde hoy</h1><p id="hp">Clara, tu tutora con IA, conversa contigo, te corrige y te explica en español.</p><div id="wave" aria-hidden="true"></div></div>
+<div id="hero"><h1 id="ht">Habla inglés desde hoy</h1><p id="hp">Clara, tu tutora, conversa contigo, te corrige y te explica en español.</p><div id="wave" aria-hidden="true"></div></div>
 <nav id="nav"></nav></div></header>
 <div id="note" role="status" hidden><p class="w"></p></div>
 <style>
@@ -66,6 +68,8 @@ nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 .bar{height:12px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
 </style>
 <main class="w" id="main"></main>
+<footer class="w mute" style="padding-block:0 28px;font-size:14px" id="foot" hidden>Mi tutora de inglés, de Vibras Positivas HM. Caucasia, Antioquia.</footer>
+<script src="clara.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -80,10 +84,12 @@ const SC=[
 ['air','En el aeropuerto','At the airport','Registro, equipaje y abordaje','Check-in, bags and boarding','You are an airline check-in agent.'],
 ['food','En el restaurante','At the restaurant','Pedir, preguntar y pagar','Order, ask and pay','You are a waiter in a casual restaurant.'],
 ['small','Charla del día','Daily small talk','Familia, planes y fin de semana','Family, plans and weekends','You are a warm friend making small talk about the day, family and plans.']];
+/* Fuera de Claude, Clara trabaja con conversaciones guiadas y guarda en este dispositivo */
+const GUIA=!window.claude&&!!window.CLARA;
 let docs={},pend={},col=null,sample=null,tts=null,dic=null,ready=false,view='home',cur=null,busy=false,sug=false,listening=false,rev=null,revShown=false,revOk=null,draft='',auto=false,ctl=null;
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const all=k=>Object.entries(docs).filter(([,d])=>d.kind===k).map(([id,d])=>({id,...d}));
-const st=()=>docs.settings||{kind:'settings',level:'auto',found:'',about:'Me llamo Harold. Soy gerente comercial de una distribuidora mayorista en Colombia y también creo aplicaciones.'};
+const st=()=>docs.settings||{kind:'settings',level:'auto',found:'',about:''};
 let chain=Promise.resolve();
 function put(id,d){docs[id]=d;if(!col)return;pend[id]=(pend[id]||0)+1;const copy=JSON.parse(JSON.stringify(d));
  chain=chain.then(()=>col.doc(id).set(copy)).catch(()=>note(t('No pude guardar el último cambio. Revisa tu conexión.','I could not save the last change. Check your connection.'))).then(()=>{pend[id]--})}
@@ -94,7 +100,7 @@ const due=()=>[...all('err'),...all('word')].filter(x=>(x.due||'')<=today());
 
 function chrome(){document.documentElement.lang=lang;$('lang').textContent=lang==='en'?'Español':'English';
  $('ht').textContent=t('Habla inglés desde hoy','Speak English from today');
- $('hp').textContent=t('Clara, tu tutora con IA, conversa contigo, te corrige y te explica en español.','Clara, your AI tutor, talks with you, corrects you and explains in Spanish.');
+ $('hp').textContent=GUIA?t('Clara, tu tutora, conversa contigo, te corrige y te explica en español.','Clara, your tutor, talks with you, corrects you and explains in Spanish.'):t('Clara, tu tutora con IA, conversa contigo, te corrige y te explica en español.','Clara, your AI tutor, talks with you, corrects you and explains in Spanish.');
  $('hero').hidden=view!=='home';const n=due().length;
  $('nav').innerHTML=[['home',t('Conversar','Talk')],['review',t('Repasar','Review')+(n?` (${n})`:'')],['prog',t('Progreso','Progress')]].map(([v,l])=>`<button data-a="go" data-v="${v}" aria-current="${v===view||(v==='home'&&view==='chat')}">${l}</button>`).join('')}
 function render(){chrome();$('main').innerHTML=({home,chat,review,prog})[view]();if(view==='chat')end()}
@@ -103,13 +109,13 @@ const end=()=>requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight));
 function home(){const s=st(),open=all('session').filter(x=>!x.report&&x.msgs.length>1).sort((a,b)=>b.at-a.at)[0];
  return `<div class="stackd">${open?`<div class="card"><h3>${t('Conversación pendiente','Unfinished conversation')}: ${E(open.title)}</h3><div class="row"><button class="go" data-a="resume" data-id="${E(open.id)}">${t('Continuar','Continue')}</button></div></div>`:''}
  <h2>${t('Elige una situación','Choose a situation')}</h2><div id="scenes">${SC.map(c=>`<button data-a="start" data-v="${c[0]}" ${ready?'':'disabled'}><strong>${t(c[1],c[2])}</strong><span>${t(c[3],c[4])}</span></button>`).join('')}</div>
- <form id="own" class="card"><label for="topic">${t('O inventa tu propio tema','Or make up your own topic')}<input id="topic" maxlength="200" placeholder="${t('Ej.: comprar repuestos en Miami','E.g. buying spare parts in Miami')}"></label><div><button class="go" ${ready?'':'disabled'}>${t('Empezar','Start')}</button></div></form>
+${GUIA?`<p class="mute">${t('Conversaciones guiadas, sin cuenta. Tu avance se guarda en este celular.','Guided conversations, no account. Your progress is saved on this phone.')}</p></div>`:`<form id="own" class="card"><label for="topic">${t('O inventa tu propio tema','Or make up your own topic')}<input id="topic" maxlength="200" placeholder="${t('Ej.: comprar repuestos en Miami','E.g. buying spare parts in Miami')}"></label><div><button class="go" ${ready?'':'disabled'}>${t('Empezar','Start')}</button></div></form>
  <h2>${t('Tu perfil','Your profile')}</h2><div class="set"><label for="level">${t('Nivel','Level')}<select id="level">${[['auto',t('Automático','Automatic')+(s.found?` (${s.found})`:'')],['A1',t('A1, empiezo de cero','A1, starting out')],['A2',t('A2, básico','A2, basic')],['B1',t('B1, intermedio','B1, intermediate')],['B2',t('B2, avanzado','B2, upper')]].map(([v,l])=>`<option value="${v}" ${s.level===v?'selected':''}>${E(l)}</option>`).join('')}</select></label>
- <label for="about">${t('Quién eres (Clara lo usa para personalizar)','Who you are (Clara uses it to personalise)')}<textarea id="about" rows="4" maxlength="500">${E(s.about)}</textarea></label></div></div>`}
+ <label for="about">${t('Quién eres (Clara lo usa para personalizar)','Who you are (Clara uses it to personalise)')}<textarea id="about" rows="4" maxlength="500">${E(s.about)}</textarea></label></div></div>`}`}
 
 function fixHtml(c){return c&&c.better?`<div class="fix"><p><del>${E(c.original)}</del></p><strong lang="en">${E(c.better)}</strong><p>${E(c.why)}</p>${c.native?`<p>${t('Más natural','More natural')}: <b lang="en">${E(c.native)}</b></p>`:''}</div>`:''}
 function msgHtml(m,i){if(m.r==='u')return `<p class="u">${E(m.x)}</p>`;
- return `${i?(m.c&&m.c.better?fixHtml(m.c):`<p class="mute">${t('Bien dicho, sin errores importantes.','Well said, no important mistakes.')}</p>`):''}<div class="t"><p class="en" lang="en">${E(m.x)}</p>${m.show?`<p class="mute">${E(m.es)}</p>`:''}<div class="row">${canSpeak()?`<button data-a="say" data-i="${i}">${t('Escuchar','Listen')}</button><button data-a="slow" data-i="${i}">${t('Más lento','Slower')}</button>`:''}<button data-a="tr" data-i="${i}">${m.show?t('Ocultar traducción','Hide translation'):t('Traducir','Translate')}</button></div></div>`}
+ return `${i?(m.c&&m.c.better?fixHtml(m.c):`<p class="mute">${GUIA?t('No encontré errores comunes.','I found no common mistakes.')+(o=>o?' '+t('Otra respuesta posible','Another possible answer')+`: <b lang="en">${E(o)}</b>`:'')(cur.msgs[i-2]?.s?.find(x=>!CLARA.same(x,cur.msgs[i-1].x))):t('Bien dicho, sin errores importantes.','Well said, no important mistakes.')}</p>`):''}<div class="t"><p class="en" lang="en">${E(m.x)}</p>${m.show?`<p class="mute">${E(m.es)}</p>`:''}<div class="row">${canSpeak()?`<button data-a="say" data-i="${i}">${t('Escuchar','Listen')}</button><button data-a="slow" data-i="${i}">${t('Más lento','Slower')}</button>`:''}<button data-a="tr" data-i="${i}">${m.show?t('Ocultar traducción','Hide translation'):t('Traducir','Translate')}</button></div></div>`}
 function logHtml(){return cur.msgs.map(msgHtml).join('')+(busy?`<p class="mute" role="status">${t('Clara está pensando…','Clara is thinking…')}</p>`:'')}
 function chat(){const l=cur.msgs.at(-1),n=cur.msgs.filter(m=>m.r==='u').length;
  return `<div class="stackd" style="padding-bottom:8px"><div class="row" style="justify-content:space-between"><h2>${E(cur.title)}</h2><button data-a="report" ${busy||n<2?'disabled':''}>${t('Terminar y ver informe','Finish and see report')}</button></div><div id="log">${logHtml()}</div>
@@ -169,8 +175,8 @@ function prog(){const D=Object.fromEntries(all('day').map(d=>[d.date,d.n])),back
  const days=Array.from({length:14},(_,i)=>back(13-i)),mx=Math.max(1,...days.map(d=>D[today(d)]||0)),reps=all('session').filter(s=>s.report).sort((a,b)=>b.at-a.at);
  return `<div class="stackd"><h2>${t('Tu progreso','Your progress')}</h2><div class="kpi">${[[k,t('días de racha','day streak')],[Object.values(D).reduce((a,b)=>a+b,0),t('respuestas dadas','answers given')],[[...all('err'),...all('word')].filter(x=>x.box>=3).length,t('frases dominadas','phrases mastered')]].map(([n,l])=>`<div><div class="big">${n}</div><p>${l}</p></div>`).join('')}</div>
  <h3>${t('Respuestas por día, últimas dos semanas','Answers per day, last two weeks')}</h3><div id="days">${days.map(d=>{const n=D[today(d)]||0;return `<div>${n||''}<i style="height:${n/mx*75}%"></i>${d.getDate()}</div>`}).join('')}</div>
- <h2>${t('Informes','Reports')}</h2><p class="mute">${t('Puntajes estimados por la IA a partir del texto. No miden pronunciación.','Scores estimated by AI from the text. They do not measure pronunciation.')}</p>
- ${reps.length?reps.slice(0,20).map(s=>`<article class="card"><h3>${E(s.title)}</h3><p class="mute">${new Date(s.at).toLocaleDateString(lang==='en'?'en-US':'es-CO',{day:'numeric',month:'long'})}</p>${[[t('Gramática','Grammar'),s.report.g],[t('Vocabulario','Vocabulary'),s.report.v],[t('Comunicación','Communication'),s.report.c]].map(([l,n])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><b>${+n}</b></div><div class="bar"><i style="width:${+n}%"></i></div></div>`).join('')}<p>${E(s.report.summary)}</p><p><b>${t('Lo que hiciste bien','What you did well')}:</b> ${E(s.report.good)}</p><p><b>${t('Practica','Practise')}:</b> ${s.report.next.map(E).join('; ')}</p></article>`).join(''):`<p>${t('Termina una conversación para recibir tu primer informe.','Finish a conversation to get your first report.')}</p>`}</div>`}
+ <h2>${t('Informes','Reports')}</h2><p class="mute">${GUIA?t('Cuentan tus respuestas de cada conversación, en porcentaje. No son un certificado ni miden pronunciación.','They count your answers in each conversation, as percentages. They are not a certificate and do not measure pronunciation.'):t('Puntajes estimados por la IA a partir del texto. No miden pronunciación.','Scores estimated by AI from the text. They do not measure pronunciation.')}</p>
+ ${reps.length?reps.slice(0,20).map(s=>`<article class="card"><h3>${E(s.title)}</h3><p class="mute">${new Date(s.at).toLocaleDateString(lang==='en'?'en-US':'es-CO',{day:'numeric',month:'long'})}</p>${[[GUIA?t('Respuestas sin errores comunes','Answers with no common mistakes'):t('Gramática','Grammar'),s.report.g],[GUIA?t('Respuestas de 4 palabras o más','Answers with 4 words or more'):t('Vocabulario','Vocabulary'),s.report.v],[GUIA?t('Conversación completada','Conversation completed'):t('Comunicación','Communication'),s.report.c]].map(([l,n])=>`<div><div class="row" style="justify-content:space-between"><span>${l}</span><b>${+n}</b></div><div class="bar"><i style="width:${+n}%"></i></div></div>`).join('')}<p>${E(s.report.summary)}</p><p><b>${t('Lo que hiciste bien','What you did well')}:</b> ${E(s.report.good)}</p><p><b>${t('Practica','Practise')}:</b> ${s.report.next.map(E).join('; ')}</p></article>`).join(''):`<p>${t('Termina una conversación para recibir tu primer informe.','Finish a conversation to get your first report.')}</p>`}</div>`}
 
 const A={
  go(b){keep();if(listening)dic?.stop();hush();view=b.dataset.v;if(view!=='chat')draft='';rev=null;render();scrollTo(0,0)},
@@ -195,7 +201,19 @@ document.addEventListener('keydown',e=>{if(e.target.id==='msg'&&e.key==='Enter'&
 
 $('wave').innerHTML=Array.from({length:34},(_,i)=>`<i style="--h:${Math.round(22+70*Math.abs(Math.sin(i*.55)*Math.cos(i*.19)))};--d:${i*7%13}"></i>`).join('');
 try{auto=!!localStorage.auto}catch{}
-function boot(d){if(d?.view){view=d.view==='chat'&&!d.cur?'home':d.view;cur=d.cur||null;draft=d.draft||''}render();
+function guia(){$('foot').hidden=false;
+ const key=()=>SC.find(c=>c[5]===cur.role)[0],wait=()=>new Promise(r=>setTimeout(r,650));
+ sample=async x=>{const c=cur,k=key();await wait();return{text:JSON.stringify(typeof x==='string'?CLARA.report(c,k):CLARA.turn(c,k,c.msgs.at(-1)?.r==='u'?c.msgs.at(-1).x:''))}};
+ const K='tutora-ingles-v1';try{docs=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch{docs={}}
+ const w=()=>localStorage.setItem(K,JSON.stringify(docs));col={doc:()=>({set:async()=>w(),delete:async()=>w()})};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){let rec=null;const lb=on=>{listening=on;const b=document.querySelector('[data-a=mic]');if(b)b.textContent=on?t('Detener','Stop'):t('Hablar','Speak')};
+  dic={stop(){try{rec?.stop()}catch{}},async start(){rec=new SR();rec.lang='en-US';rec.interimResults=false;
+   rec.onresult=e=>{const m=$('msg');if(m){m.value=(m.value.trim()+' '+[...e.results].map(r=>r[0].transcript).join(' ').trim()).trim();draft=m.value}};
+   rec.onerror=e=>note(e.error==='no-speech'?t('No te oí. Intenta otra vez.','I did not hear you. Try again.'):t('No pude usar el micrófono. Puedes escribir.','I could not use the microphone. You can type.'));
+   rec.onend=()=>lb(false);rec.start();note('');lb(true)}}}
+ ready=true;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function boot(d){if(GUIA){guia();return render()}if(d?.view){view=d.view==='chat'&&!d.cur?'home':d.view;cur=d.cur||null;draft=d.draft||''}render();
  const calm=()=>{if(document.activeElement?.matches?.('input,textarea,select')&&$('main').contains(document.activeElement)){if(view==='chat'){keep();const p=$('msg').selectionStart;render();$('msg').focus();$('msg').setSelectionRange(p,p)}else chrome()}else{keep();render()}};
  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
  use('sample').then(s=>{sample=s;if(!s)note(t('La conversación con IA no está disponible en esta vista.','AI conversation is not available in this view.'))});
