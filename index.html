@@ -115,10 +115,11 @@ ${GUIA?`<p class="mute">${t('Conversaciones guiadas, sin cuenta. Tu avance se gu
  <label for="about">${t('Quién eres (Clara lo usa para personalizar)','Who you are (Clara uses it to personalise)')}<textarea id="about" rows="4" maxlength="500">${E(s.about)}</textarea></label></div></div>`}`}
 
 function fixHtml(c){return c&&c.better?`<div class="fix"><p><del>${E(c.original)}</del></p><strong lang="en">${E(c.better)}</strong><p>${E(c.why)}</p>${c.native?`<p>${t('Más natural','More natural')}: <b lang="en">${E(c.native)}</b></p>`:''}</div>`:''}
+function duda(m,i){const q=m.q;return `<div class="fix"><p><b>${t('No te entendí','I did not understand')}</b>. ${E(t(q.why,q.why_en))}</p><p>${q.near?t('¿Quisiste decir?','Did you mean?'):t('Podrías contestar, por ejemplo:','You could answer, for example:')} <strong lang="en">${E(q.guess)}</strong></p>${i===cur.msgs.length-1&&!busy?`<div class="row"><button data-a="retry" class="go">${t('Repetir','Try again')}</button><button data-a="mean">${t('Usar esa frase','Use that sentence')}</button><button data-a="force">${t('Mi frase está bien, seguir','My sentence is fine, continue')}</button></div>`:''}</div>`}
 function msgHtml(m,i){if(m.r==='u')return `<p class="u">${E(m.x)}</p>`;
- return `${i?(m.c&&m.c.better?fixHtml(m.c):`<p class="mute">${GUIA?t('No encontré errores comunes.','I found no common mistakes.')+(o=>o?' '+t('Otra respuesta posible','Another possible answer')+`: <b lang="en">${E(o)}</b>`:'')(cur.msgs[i-2]?.s?.find(x=>!CLARA.same(x,cur.msgs[i-1].x))):t('Bien dicho, sin errores importantes.','Well said, no important mistakes.')}</p>`):''}<div class="t"><p class="en" lang="en">${E(m.x)}</p>${m.show?`<p class="mute">${E(m.es)}</p>`:''}<div class="row">${canSpeak()?`<button data-a="say" data-i="${i}">${t('Escuchar','Listen')}</button><button data-a="slow" data-i="${i}">${t('Más lento','Slower')}</button>`:''}<button data-a="tr" data-i="${i}">${m.show?t('Ocultar traducción','Hide translation'):t('Traducir','Translate')}</button></div></div>`}
+ return `${i?(m.q?duda(m,i):cur.msgs[i-1].f?`<p class="mute">${t('Seguimos. Esta respuesta quedó sin verificar.','Moving on. This answer was not checked.')}</p>`:m.c&&m.c.better?fixHtml(m.c):`<p class="mute">${GUIA?t('Te entendí y no encontré errores comunes.','I understood you and found no common mistakes.')+(o=>o?' '+t('Otra respuesta posible','Another possible answer')+`: <b lang="en">${E(o)}</b>`:'')(cur.msgs[i-2]?.s?.find(x=>!CLARA.same(x,cur.msgs[i-1].x))):t('Bien dicho, sin errores importantes.','Well said, no important mistakes.')}</p>`):''}<div class="t"><p class="en" lang="en">${E(m.x)}</p>${m.show?`<p class="mute">${E(m.es)}</p>`:''}<div class="row">${canSpeak()?`<button data-a="say" data-i="${i}">${t('Escuchar','Listen')}</button><button data-a="slow" data-i="${i}">${t('Más lento','Slower')}</button>`:''}<button data-a="tr" data-i="${i}">${m.show?t('Ocultar traducción','Hide translation'):t('Traducir','Translate')}</button></div></div>`}
 function logHtml(){return cur.msgs.map(msgHtml).join('')+(busy?`<p class="mute" role="status">${t('Clara está pensando…','Clara is thinking…')}</p>`:'')}
-function chat(){const l=cur.msgs.at(-1),n=cur.msgs.filter(m=>m.r==='u').length,tot=GUIA?CLARA.scenes[SC.find(c=>c[5]===cur.role)[0]].length:0,fin=tot&&n>=tot&&!busy;
+function chat(){const l=cur.msgs.at(-1),n=cur.msgs.filter(m=>m.r==='u'&&!m.no).length,tot=GUIA?CLARA.scenes[SC.find(c=>c[5]===cur.role)[0]].length:0,fin=tot&&n>=tot&&!busy;
  return `<div class="stackd" style="padding-bottom:8px"><div class="row" style="justify-content:space-between"><h2>${E(cur.title)}</h2><button data-a="report" ${busy||n<2?'disabled':''}>${t('Terminar y ver informe','Finish and see report')}</button></div>${tot?`<p class="mute" id="cuenta">${fin?t('Conversación completa','Conversation complete'):t(`Pregunta ${Math.min(n+1,tot)} de ${tot}. Puedes terminar cuando quieras.`,`Question ${Math.min(n+1,tot)} of ${tot}. You can finish any time.`)}</p>`:''}<div id="log">${logHtml()}</div>
  ${sug&&l?.s?.length?`<div class="row">${l.s.map((x,i)=>`<button data-a="use" data-i="${i}" lang="en">${E(x)}</button>`).join('')}</div>`:''}</div>
  ${fin?`<div id="box"><button class="go" data-a="report">${t('Terminar y ver informe','Finish and see report')}</button></div>`:`<form id="box"><textarea id="msg" aria-label="${t('Tu respuesta','Your answer')}" placeholder="${t('Responde en inglés; puedes mezclar español','Answer in English; mixing in Spanish is fine')}">${E(draft)}</textarea>
@@ -139,14 +140,15 @@ Output ONLY one JSON object, no markdown:
 {"reply":"English","reply_es":"Spanish translation","correction":null or {"original":"their words","better":"corrected full sentence","why":"short reason in simple Spanish","native":"a more natural way, or empty"},"words":[{"en":"useful word or phrase from your reply","es":"meaning"}] (0-2),"suggestions":["three short possible student answers in English"],"level":"A1|A2|B1|B2 estimate of the student"}`}
 const parse=x=>{const a=x.indexOf('{'),b=x.lastIndexOf('}');return JSON.parse(x.slice(a,b+1))};
 function err(e){const c=e?.code;note(c==='rate_limited'?t('Llegaste al límite por ahora. Espera un poco y sigue.','You hit the limit for now. Wait a bit and continue.'):c==='not_granted'?t('Clara necesita tu permiso para usar Claude. Vuelve a intentarlo y acéptalo.','Clara needs your permission to use Claude. Try again and accept it.'):t('Clara no pudo responder. Intenta otra vez.','Clara could not answer. Try again.'))}
-async function turn(text){if(busy)return;if(!sample)return note(t('La conversación con IA no está disponible aquí. Abre la app con tu sesión de Claude.','AI conversation is not available here. Open the app signed in to Claude.'));
- const c=cur;busy=true;sug=false;note('');if(text)c.msgs.push({r:'u',x:text});draft='';render();
+async function turn(text,force){if(busy)return;if(!sample)return note(t('La conversación con IA no está disponible aquí. Abre la app con tu sesión de Claude.','AI conversation is not available here. Open the app signed in to Claude.'));
+ const c=cur;busy=true;sug=false;note('');if(text)c.msgs.push({r:'u',x:text,...(force?{f:1}:{})});draft='';render();
  try{let i=Math.max(0,c.msgs.length-25);if(c.msgs[i]?.r==='u')i++;
   const h=[{role:'user',content:brief()+'\n\nBegin the scene now.'},...c.msgs.slice(i).map(m=>m.r==='u'?{role:'user',content:m.x}:{role:'assistant',content:JSON.stringify({reply:m.x,reply_es:m.es,correction:m.c||null,words:[],suggestions:m.s||[],level:m.l||'A1'})})];
   const out=await sample(h,{cache:false,modelTier:'default'});const j=parse(out.text);if(!j.reply)throw 0;
   const m={r:'t',x:String(j.reply),es:String(j.reply_es||''),c:text&&j.correction?.better?{original:String(j.correction.original||text),better:String(j.correction.better),why:String(j.correction.why||''),native:String(j.correction.native||'')}:null,s:(Array.isArray(j.suggestions)?j.suggestions:[]).slice(0,3).map(String),l:/^[ABC][12]$/.test(j.level)?j.level:''};
+  if(j.doubt)m.q=j.doubt;
   c.msgs.push(m);
-  if(text){const d='d-'+today();put(d,{kind:'day',date:today(),n:(docs[d]?.n||0)+1});
+  if(text&&!m.q){const d='d-'+today();put(d,{kind:'day',date:today(),n:(docs[d]?.n||0)+1});
    if(m.c)put(id('e'),{kind:'err',front:m.c.original,back:m.c.better,why:m.c.why,box:0,due:today(),at:Date.now()});
    if(m.l&&c.msgs.length>=6&&st().found!==m.l)put('settings',{...st(),found:m.l})}
   const have=new Set(all('word').map(w=>w.back.toLowerCase()));
@@ -194,6 +196,9 @@ const A={
  help(){keep();sug=!sug;render()},use(b){draft=cur.msgs.at(-1).s[b.dataset.i];sug=false;render();$('msg').focus()},
  auto(){keep();auto=!auto;if(!auto)hush();try{localStorage.auto=auto?1:''}catch{}render()},
  mic(){if(listening){dic.stop();return}hush();dic.start().catch(e=>{listening=false;if(e?.code==='not_granted'){dic=null;keep();render()}note(t('No pude abrir el micrófono. Puedes escribir o usar el micrófono del teclado.','I could not open the microphone. You can type or use the keyboard microphone.'))})},
+ retry(){draft='';const m=$('msg');if(m){m.value='';m.focus()}},
+ mean(){turn(cur.msgs.at(-1).q.guess)},
+ force(){const x=cur.msgs.at(-2).x;cur.msgs.splice(-2);turn(x,1)},
  async share(b){const s=b.dataset.home?null:all('session').filter(x=>x.report).sort((a,b)=>b.at-a.at)[0],text=retoTxt(s);
   if(navigator.share){try{await navigator.share({title:t('Mi tutora de inglés','My English tutor'),text,url:URL_APP});return}catch(e){if(e?.name==='AbortError')return}}
   window.open('https://wa.me/?text='+encodeURIComponent(text+' '+URL_APP),'_blank','noopener')},
@@ -218,8 +223,9 @@ function guia(){$('foot').hidden=false;
  const w=()=>localStorage.setItem(K,JSON.stringify(docs));col={doc:()=>({set:async()=>w(),delete:async()=>w()})};
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SR){let rec=null;const lb=on=>{listening=on;const b=document.querySelector('[data-a=mic]');if(b)b.textContent=on?t('Detener','Stop'):t('Hablar','Speak')};
-  dic={stop(){try{rec?.stop()}catch{}},async start(){rec=new SR();rec.lang='en-US';rec.interimResults=false;
-   rec.onresult=e=>{const m=$('msg');if(m){m.value=(m.value.trim()+' '+[...e.results].map(r=>r[0].transcript).join(' ').trim()).trim();draft=m.value}};
+  dic={stop(){try{rec?.stop()}catch{}},async start(){rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=5;
+   rec.onresult=e=>{const m=$('msg');if(!m||!cur)return;const R=[...e.results],alts=R.length===1?[...R[0]].map(a=>a.transcript.trim()):[R.map(r=>r[0].transcript).join(' ').trim()],l=cur.msgs.at(-1);
+    m.value=draft=CLARA.pick(alts.filter(Boolean),key(),CLARA.at(cur),l?.s);note(t('Esto fue lo que oí. Si no es lo que dijiste, toca Hablar y repite.','This is what I heard. If it is not what you said, tap Speak and repeat.'))};
    rec.onerror=e=>note(e.error==='no-speech'?t('No te oí. Intenta otra vez.','I did not hear you. Try again.'):t('No pude usar el micrófono. Puedes escribir.','I could not use the microphone. You can type.'));
    rec.onend=()=>lb(false);rec.start();note('');lb(true)}}}
  ready=true;if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
