@@ -51,7 +51,7 @@ food:[
 ['This way, please. What would you like to drink?','Por aquí, por favor. ¿Qué desea tomar?',['I would like a lemonade, please.','Just water, please.','Can I have an orange juice?'],['I would like','quisiera']],
 ['Sure. What would you like to eat?','Claro. ¿Qué desea comer?',['I would like the chicken, please.','Can I have the soup?','What do you recommend?'],['chicken','pollo']],
 ['Very good. Would you like rice or salad with that?','Muy bien. ¿Lo quiere con arroz o con ensalada?',['Rice, please.','I would like a salad.','Can I have both?'],['both','ambos']],
-['Coming right up. How is everything?','Ya se lo traigo. ¿Cómo está todo?',['It is delicious, thank you.','Everything is great.','The soup is a little cold.'],['delicious','delicioso']],
+['I am glad you are here. Your food is ready. How is everything?','Me alegra que esté aquí. Su comida está lista. ¿Cómo está todo?',['It is delicious, thank you.','Everything is great.','The soup is a little cold.'],['delicious','delicioso']],
 ['Thank you. Anything else for you?','Gracias. ¿Algo más?',['The check, please.','Can I pay by card?','A coffee, please.'],['the check','la cuenta']]],
 small:[
 ['Hi! It is good to see you. How are you today?','¡Hola! Qué bueno verte. ¿Cómo estás hoy?',['I am very well, thank you.','I am a little tired.','I have a cold.'],['tired','cansado']],
@@ -60,6 +60,65 @@ small:[
 ['Lovely. What do you like to eat at home?','Qué lindo. ¿Qué te gusta comer en casa?',['I like beans and rice.','We love arepas.','I like soup.'],['beans','fríjoles']],
 ['Sounds good! What are you doing this weekend?','¡Suena bien! ¿Qué vas a hacer este fin de semana?',['I am going to visit my mother.','I am going to rest.','I am going to the river.'],['weekend','fin de semana']],
 ['Nice plan. What is your dream trip?','Buen plan. ¿Cuál es el viaje de tus sueños?',['I want to visit New York.','I dream of seeing Paris.','I want to go to the beach.'],['trip','viaje']]]};
+/* Más preguntas por escena: [posición donde entran, turnos] */
+const MAS={
+meet:[5,[
+['Good to know! Who do you do that with?','¡Qué bueno saberlo! ¿Con quién haces eso?',['With my friends.','With my family.','I do it alone.'],['alone','solo']],
+['I see. Do you have brothers or sisters?','Ya veo. ¿Tienes hermanos o hermanas?',['I have two brothers.','I have one sister.','No, I am an only child.'],['only child','hijo único']],
+['Thanks for sharing. What is your city like?','Gracias por contarme. ¿Cómo es tu ciudad?',['It is hot and friendly.','It is small but beautiful.','It has a big river.'],['friendly','amable']],
+['I would love to see it. What food is typical there?','Me encantaría conocerla. ¿Qué comida es típica allá?',['We eat fish and rice.','People love arepas.','The soup is very good.'],['typical','típico']],
+['It sounds delicious. What languages do you speak?','Suena delicioso. ¿Qué idiomas hablas?',['I speak Spanish and a little English.','I only speak Spanish for now.','I speak two languages.'],['language','idioma']],
+['Very good. What is the best part of your day?','Muy bien. ¿Cuál es la mejor parte de tu día?',['The morning, because it is quiet.','Having dinner with my family.','When I finish work.'],['quiet','tranquilo']]]],
+sell:[5,[
+['All right. What colors do you have?','Está bien. ¿Qué colores tienes?',['We have red, blue and black.','We have many colors.','It only comes in white.'],['it comes in','viene en']],
+['I see. Can I try it?','Ya veo. ¿Puedo probarlo?',['Yes, of course. Here you are.','Sure, try this one.','Please, take a sample.'],['sample','muestra']],
+['Thank you. How do you make it?','Gracias. ¿Cómo lo hacen?',['We make it at home.','We use natural materials.','My family makes it by hand.'],['by hand','a mano']],
+['Impressive. How long have you had this business?','Impresionante. ¿Hace cuánto tienes este negocio?',['I have had it for five years.','We started last year.','It is a family business.'],['to start','empezar']],
+['Great story. Is there a discount if I buy more?','Qué buena historia. ¿Hay descuento si compro más?',['Yes, ten percent for twelve units.','If you buy two, I give you a discount.','I am sorry, the price is fixed.'],['fixed price','precio fijo']],
+['Understood. How can I pay?','Entendido. ¿Cómo puedo pagar?',['You can pay in cash or by card.','We accept bank transfers.','Cash only, please.'],['cash','efectivo']]]],
+nego:[5,[
+['Noted. Who pays for the shipping?','Anotado. ¿Quién paga el envío?',['The shipping is included.','The customer pays for the shipping.','We can share the cost.'],['shipping','envío']],
+['OK. What happens if some products arrive damaged?','Bien. ¿Qué pasa si algunos productos llegan dañados?',['We replace them for free.','Please send us a photo.','We give you your money back.'],['damaged','dañado']],
+['That is important. Do you offer a warranty?','Eso es importante. ¿Ofrecen garantía?',['Yes, it has a one-year warranty.','The warranty is three months.','No, but we check every box.'],['warranty','garantía']],
+['I see. How many boxes can you deliver every month?','Ya veo. ¿Cuántas cajas puedes entregar cada mes?',['We can deliver two hundred boxes.','About fifty boxes a month.','It depends on the season.'],['season','temporada']],
+['Good to know. Who are your other customers?','Bueno saberlo. ¿Quiénes son tus otros clientes?',['We sell to supermarkets.','We work with small stores.','Most of them are restaurants.'],['customer','cliente']],
+['Interesting. Could you send me a sample first?','Interesante. ¿Podrías enviarme una muestra primero?',['Yes, I can send it tomorrow.','Of course, the sample is free.','Yes, but you pay for the shipping.'],['tomorrow','mañana']]]],
+phone:[4,[
+['I appreciate that. Can you give me the order number?','Se lo agradezco. ¿Me da el número del pedido?',['The number is four five seven.','One moment, please.','I will send it by email.'],['order number','número de pedido']],
+['Sorry, the line is bad. Could you repeat that, please?','Perdón, la línea está mala. ¿Puede repetir, por favor?',['Yes, I will speak slowly.','Can you hear me now?','Sure, let me call you back.'],['to call back','devolver la llamada']],
+['Much better, thank you. Is the order complete?','Mucho mejor, gracias. ¿El pedido está completo?',['Yes, everything is in the box.','Two products are missing.','I need to check it.'],['missing','faltante']],
+['OK. Who will receive my call if there is another problem?','Bien. ¿Quién recibe mi llamada si hay otro problema?',['You can call me directly.','My assistant will help you.','Please ask for Marta.'],['directly','directamente']],
+['Good. What is the best number to reach you?','Bien. ¿Cuál es el mejor número para contactarlo?',['This number is fine.','I will send you my cell phone number.','Please call the office.'],['to reach','contactar']],
+['Got it. Can you confirm all this by email?','Entendido. ¿Puede confirmar todo esto por correo?',['Yes, I will write to you today.','Sure, what is your email?','I will send it in ten minutes.'],['to confirm','confirmar']]]],
+app:[5,[
+['That is good to know. What makes it different from other apps?','Bueno saberlo. ¿Qué la hace diferente de otras apps?',['It is very easy to use.','It is made for small towns.','It works in Spanish and English.'],['different from','diferente de']],
+['Nice. How long does it take to make an app?','Qué bien. ¿Cuánto toma hacer una app?',['It takes two weeks.','A simple app takes a few days.','It depends on what you need.'],['a few','unos pocos']],
+['I see. Can I change the photos and prices myself?','Ya veo. ¿Puedo cambiar yo mismo las fotos y los precios?',['Yes, you have your own panel.','Yes, it is very simple.','You send me the changes and I update them.'],['to update','actualizar']],
+['Good. Is my information safe?','Bien. ¿Mi información está segura?',['Yes, only you can see it.','Your data is protected with a password.','We never share your data.'],['safe','seguro']],
+['That is a relief. Who can help me if something fails?','Qué alivio. ¿Quién me ayuda si algo falla?',['You can write to me on WhatsApp.','I give support every day.','I will teach you how to use it.'],['support','soporte']],
+['Excellent. Which businesses use your apps?','Excelente. ¿Qué negocios usan tus apps?',['A restaurant and a barber shop.','Some stores in my city.','You can be the first one!'],['barber shop','barbería']]]],
+air:[5,[
+['Thank you. Are you carrying any liquids?','Gracias. ¿Lleva líquidos?',['No, I am not.','Only a small bottle of water.','Yes, my shampoo is in the bag.'],['bottle','botella']],
+['All right. This bag is a little heavy. What would you like to do?','Bien. Esta maleta está un poco pesada. ¿Qué desea hacer?',['I can take some things out.','How much do I have to pay?','I will move my shoes to the other bag.'],['heavy','pesado']],
+['That is fine. What is the purpose of your trip?','Está bien. ¿Cuál es el motivo de su viaje?',['I am going on vacation.','It is a business trip.','I am visiting my family.'],['purpose','motivo']],
+['Very well. How long are you staying?','Muy bien. ¿Cuánto tiempo se queda?',['I am staying for ten days.','Only one week.','Until January fifteenth.'],['to stay','quedarse']],
+['And where are you staying?','¿Y dónde se va a hospedar?',['I am staying at a hotel.','I am staying with my cousin.','I have the address here.'],['address','dirección']],
+['Perfect. Do you have a connecting flight?','Perfecto. ¿Tiene un vuelo de conexión?',['No, it is a direct flight.','Yes, I change planes in Panama.','Yes, my next flight is at five.'],['connecting flight','vuelo de conexión']]]],
+food:[4,[
+['Of course. Would you like something to start?','Por supuesto. ¿Desea algo para empezar?',['Yes, a small salad, please.','No, thank you. Just the main course.','What soup do you have today?'],['main course','plato fuerte']],
+['No problem. Are you allergic to anything?','Con gusto. ¿Es alérgico a algo?',['No, I can eat everything.','Yes, no peanuts, please.','I do not eat seafood.'],['seafood','mariscos']],
+['Good, I will tell the kitchen. How spicy do you want your food?','Bien, le aviso a la cocina. ¿Qué tan picante quiere la comida?',['Not spicy, please.','A little spicy is fine.','Very spicy!'],['spicy','picante']],
+['Got it. Would you like more drinks for the table?','Entendido. ¿Desean más bebidas para la mesa?',['Yes, two more lemonades.','We are fine, thank you.','Can we have some ice, please?'],['ice','hielo']],
+['Right away. Is the table comfortable for you?','Enseguida. ¿Está cómodo en la mesa?',['Yes, it is perfect.','Can we sit near the window?','It is a little noisy here.'],['noisy','ruidoso']],
+['Thank you for telling me. Is this your first time here?','Gracias por decirme. ¿Es su primera vez aquí?',['Yes, a friend recommended it.','No, I come here every month.','Yes, and I like the place.'],['every month','cada mes']]]],
+small:[4,[
+['Yummy! Who cooks at your house?','¡Qué rico! ¿Quién cocina en tu casa?',['My wife cooks very well.','I cook on Sundays.','We all help.'],['to cook','cocinar']],
+['How nice. What is the weather like today?','Qué bien. ¿Cómo está el clima hoy?',['It is very hot.','It is raining.','It is sunny and nice.'],['weather','clima']],
+['I see. How was your week?','Ya veo. ¿Cómo estuvo tu semana?',['It was busy but good.','I worked a lot.','It was very quiet.'],['busy','ocupado']],
+['Thanks for sharing. What music do you like?','Gracias por contarme. ¿Qué música te gusta?',['I like vallenato.','I love salsa.','I listen to old songs.'],['song','canción']],
+['Good choice! Do you have any pets?','¡Buena elección! ¿Tienes mascotas?',['I have a dog.','I have two cats.','No, I do not have pets.'],['pet','mascota']],
+['I see. What did you watch on TV this week?','Ya veo. ¿Qué viste en televisión esta semana?',['I watched the news.','I watched a soccer game.','I did not watch TV.'],['news','noticias']]]]};
+for(const k in MAS)G[k].splice(MAS[k][0],0,...MAS[k][1]);
 /* [error, corrección, por qué]. Solo errores seguros, para no corregir lo que está bien */
 const NUM='\\d+|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?';
 const R=[
